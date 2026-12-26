@@ -1,22 +1,25 @@
 import yfinance as yf
 import numpy as np
 
-# Download EUR/GBP FX data (1 year)
-df = yf.download("EURGBP=X", period="1y", progress=False)
+# Download EUR/GBP FX data, disable MultiIndex
+df = yf.download("EURGBP=X", period="1y", progress=False, multi_level_index=False)
 
-# Handle MultiIndex columns from yfinance
-if isinstance(df.columns, yf.utils.MultiIndex):
-    df.columns = df.columns.get_level_values(0)
+# Check if data is empty
+if df.empty or "Close" not in df.columns:
+    print("ERROR: No data returned for EURGBP=X. Yahoo may be rate-limiting.")
+    raise SystemExit(1)
 
 returns = df["Close"].pct_change().dropna()
 
-# Monte Carlo: 1000 paths, 252 trading days (1 year)
+if len(returns) < 30:
+    print(f"ERROR: Too few data points ({len(returns)}). Cannot run Monte Carlo.")
+    raise SystemExit(1)
+
 mu = returns.mean()
 sigma = returns.std()
 simulations = np.random.normal(mu, sigma, (1000, 252))
 cumulative = np.cumprod(1 + simulations, axis=1)
 
-# Risk metrics
 var_95 = np.percentile(cumulative[:, -1] - 1, 5)
 cvar_95 = (cumulative[:, -1] - 1)[(cumulative[:, -1] - 1) <= var_95].mean()
 median_return = np.median(cumulative[:, -1] - 1)
