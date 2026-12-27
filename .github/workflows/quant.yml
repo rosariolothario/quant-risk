@@ -12,5 +12,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - run: pip install yfinance numpy
-      - run: python montecarlo.py
+          - run: pip install yfinance numpy yfinance-ta-patterns backtestingfx
+- run: |
+    python montecarlo.py
+    python direction.py
+    python backtest.py
