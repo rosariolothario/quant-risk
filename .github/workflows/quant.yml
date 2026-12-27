@@ -13,7 +13,4 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install yfinance numpy yfinance-ta-patterns backtestingfx
-      - run: |
-          python montecarlo.py
-          python direction.py
-          python backtest.py
+      - run: python montecarlo.py && python direction.py && python backtest.py
